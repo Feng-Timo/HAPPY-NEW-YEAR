@@ -24,12 +24,12 @@
       text-align: center;
       overflow: hidden;
       position: relative;
+      cursor: pointer;
     }
-    /* Lớp phủ tối nhẹ để chữ và pháo hoa nổi bật trên ảnh nền */
     .overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.45);
+      background: rgba(0, 0, 0, 0.48);
       z-index: 0;
       pointer-events: none;
     }
@@ -45,27 +45,76 @@
     .card {
       position: relative;
       z-index: 2;
-      padding: 36px 40px;
+      padding: 34px 32px;
       margin: 0 16px;
       max-width: 560px;
       width: 100%;
       border: 2px solid rgba(255, 215, 0, 0.7);
       border-radius: 18px;
-      background: rgba(20, 10, 15, 0.6);
-      backdrop-filter: blur(6px);
+      background: rgba(20, 10, 15, 0.65);
+      backdrop-filter: blur(8px);
       box-shadow: 0 0 30px rgba(255, 215, 0, 0.25);
       animation: glow 2s ease-in-out infinite alternate;
+      cursor: default;
     }
     h1 {
-      font-size: 2.2rem;
+      font-size: 2.1rem;
       margin: 0 0 10px;
       text-shadow: 0 0 12px rgba(255, 215, 0, 0.6);
       line-height: 1.3;
     }
     .wish {
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       color: #fff3cd;
-      margin: 0 0 24px;
+      margin: 0 0 22px;
+      line-height: 1.5;
+    }
+    /* Giao diện ô nhập tên */
+    .name-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+    }
+    .name-input {
+      width: 100%;
+      max-width: 320px;
+      padding: 12px 16px;
+      font-size: 1rem;
+      color: #fff;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1.5px solid rgba(255, 215, 0, 0.65);
+      border-radius: 999px;
+      outline: none;
+      text-align: center;
+    }
+    .name-input::placeholder {
+      color: rgba(255, 243, 205, 0.65);
+    }
+    .name-input:focus {
+      border-color: #ffd700;
+      box-shadow: 0 0 12px rgba(255, 215, 0, 0.45);
+    }
+    .error-msg {
+      color: #ff9f9f;
+      font-size: 0.9rem;
+      min-height: 18px;
+    }
+    .btn {
+      padding: 11px 26px;
+      font-size: 0.98rem;
+      font-weight: bold;
+      color: #fff3cd;
+      background: linear-gradient(135deg, #c0392b, #e74c3c);
+      border: 1px solid #ffd700;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(231, 76, 60, 0.4);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 6px 20px rgba(255, 215, 0, 0.45);
     }
     .countdown {
       display: flex;
@@ -99,14 +148,32 @@
       margin-bottom: 12px;
       letter-spacing: 0.5px;
     }
+    .lixi-result {
+      margin-top: 14px;
+      font-size: 0.95rem;
+      color: #ffe8a3;
+      min-height: 22px;
+      font-style: italic;
+    }
+    .back-link {
+      display: inline-block;
+      margin-top: 14px;
+      font-size: 0.82rem;
+      color: rgba(255, 232, 163, 0.75);
+      text-decoration: underline;
+      cursor: pointer;
+    }
+    .hidden {
+      display: none !important;
+    }
     @keyframes glow {
       from { box-shadow: 0 0 15px rgba(255, 215, 0, 0.2); }
       to { box-shadow: 0 0 40px rgba(255, 215, 0, 0.55); }
     }
     @media (max-width: 480px) {
-      h1 { font-size: 1.7rem; }
-      .time-box { min-width: 68px; padding: 10px 8px; }
-      .time-box span { font-size: 1.5rem; }
+      h1 { font-size: 1.65rem; }
+      .time-box { min-width: 66px; padding: 10px 8px; }
+      .time-box span { font-size: 1.45rem; }
     }
   </style>
 </head>
@@ -114,7 +181,25 @@
   <div class="overlay"></div>
   <canvas id="fireworks"></canvas>
 
-  <div class="card">
+  <!-- MÀN HÌNH 1: NHẬP TÊN -->
+  <div class="card" id="login-card">
+    <h1>🎁 Thiệp Năm Mới 2027</h1>
+    <p class="wish">Nhập tên của bạn để mở tấm thiệp dành riêng cho mình nhé!</p>
+    <form class="name-form" id="nameForm">
+      <input
+        type="text"
+        id="nameInput"
+        class="name-input"
+        placeholder="Ví dụ: Minh, Lê, Thu, Ngọc, Đông..."
+        autocomplete="off"
+      />
+      <button type="submit" class="btn">Mở thiệp năm mới ✨</button>
+      <div class="error-msg" id="errorMsg"></div>
+    </form>
+  </div>
+
+  <!-- MÀN HÌNH 2: THIỆP CHÚC MỪNG -->
+  <div class="card hidden" id="greeting-card">
     <h1 id="headline">Chúc Mừng Năm Mới 2027!</h1>
     <p class="wish" id="subtext">An Khang Thịnh Vượng — Vạn Sự Như Ý</p>
 
@@ -127,15 +212,16 @@
         <div class="time-box"><span id="seconds">00</span><small>Giây</small></div>
       </div>
     </div>
+
+    <div style="margin-top: 22px;">
+      <button class="btn" id="lixiBtn">🧧 Mở quẻ may mắn 2027</button>
+    </div>
+    <div class="lixi-result" id="lixiResult"></div>
+    <div class="back-link" id="changeNameBtn">← Đổi tên khác</div>
   </div>
 
   <script>
-    // ===== 1. CÁ NHÂN HÓA TÊN & ẢNH NỀN RIÊNG CHO TỪNG BẠN =====
-    const params = new URLSearchParams(window.location.search);
-    const recipientName = params.get("ten")?.trim();
-    const headlineEl = document.getElementById("headline");
-
-    // Danh sách ánh xạ tên (không phân biệt hoa/thường, không dấu/có dấu) -> tên file ảnh
+    // ===== 1. DANH SÁCH ẢNH NỀN THEO TÊN =====
     const friendImages = {
       "le": "le.jpg",
       "lê": "le.jpg",
@@ -147,16 +233,64 @@
       "đông": "dong.JPG"
     };
 
-    if (recipientName) {
-      // Đổi lời chào & tiêu đề tab
-      headlineEl.textContent = `Chúc mừng năm mới ${recipientName}!`;
-      document.title = `Chúc mừng năm mới ${recipientName}!`;
+    const loginCard = document.getElementById("login-card");
+    const greetingCard = document.getElementById("greeting-card");
+    const headlineEl = document.getElementById("headline");
+    const nameForm = document.getElementById("nameForm");
+    const nameInput = document.getElementById("nameInput");
+    const errorMsg = document.getElementById("errorMsg");
 
-      // Kiểm tra và đổi ảnh nền nếu tên khớp danh sách
-      const key = recipientName.toLowerCase();
+    let currentRecipient = "";
+
+    function openGreeting(rawName) {
+      const cleanName = rawName.trim().normalize("NFC");
+      if (!cleanName) {
+        errorMsg.textContent = "Bạn chưa nhập tên kìa!";
+        return;
+      }
+      errorMsg.textContent = "";
+      currentRecipient = cleanName;
+
+      // Đổi lời chúc và tiêu đề tab
+      headlineEl.textContent = `Chúc mừng năm mới ${cleanName}!`;
+      document.title = `Chúc mừng năm mới ${cleanName}!`;
+
+      // Đổi ảnh nền nếu khớp với 5 bạn (không phân biệt hoa/thường, có dấu/không dấu)
+      const key = cleanName.toLowerCase();
       if (friendImages[key]) {
         document.body.style.backgroundImage = `url('${friendImages[key]}')`;
+      } else {
+        document.body.style.backgroundImage = "radial-gradient(circle at bottom, #1e0a1a 0%, #05050a 70%, #000000 100%)";
       }
+
+      // Chuyển màn hình
+      loginCard.classList.add("hidden");
+      greetingCard.classList.remove("hidden");
+
+      // Bắn 2 quả pháo hoa chào mừng
+      explodeAt(window.innerWidth * 0.25, window.innerHeight * 0.28);
+      explodeAt(window.innerWidth * 0.75, window.innerHeight * 0.28);
+    }
+
+    nameForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      openGreeting(nameInput.value);
+    });
+
+    document.getElementById("changeNameBtn").addEventListener("click", () => {
+      greetingCard.classList.add("hidden");
+      loginCard.classList.remove("hidden");
+      document.getElementById("lixiResult").textContent = "";
+      nameInput.value = "";
+      nameInput.focus();
+      document.body.style.backgroundImage = "radial-gradient(circle at bottom, #1e0a1a 0%, #05050a 70%, #000000 100%)";
+    });
+
+    // Vẫn hỗ trợ mở thẳng nếu link có ?ten=...
+    const params = new URLSearchParams(window.location.search);
+    const urlName = params.get("ten");
+    if (urlName) {
+      openGreeting(urlName);
     }
 
     // ===== 2. ĐỒNG HỒ ĐẾM NGƯỢC ĐẾN GIAO THỪA 2027 (GMT+7) =====
@@ -169,8 +303,8 @@
 
       if (distance <= 0) {
         isNewYear = true;
-        headlineEl.textContent = recipientName
-          ? `Chúc mừng năm mới ${recipientName}!`
+        headlineEl.textContent = currentRecipient
+          ? `Chúc mừng năm mới ${currentRecipient}!`
           : "HAPPY NEW YEAR 2027!";
         document.getElementById("subtext").textContent = "Chúc một năm mới bình an, rực rỡ và thật nhiều thành công!";
         document.getElementById("countdown-section").style.display = "none";
@@ -206,6 +340,15 @@
     const rockets = [];
     const particles = [];
 
+    function explodeAt(x, y, color = colors[Math.floor(Math.random() * colors.length)]) {
+      const count = 45 + Math.floor(Math.random() * 25);
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 4.5 + 1;
+        particles.push(new Particle(x, y, angle, speed, color));
+      }
+    }
+
     class Rocket {
       constructor() {
         this.x = Math.random() * canvas.width;
@@ -217,7 +360,7 @@
       update() {
         this.y -= this.speed;
         if (this.y <= this.targetY) {
-          this.explode();
+          explodeAt(this.x, this.y, this.color);
           return false;
         }
         return true;
@@ -227,14 +370,6 @@
         ctx.arc(this.x, this.y, 2.5, 0, Math.PI * 2);
         ctx.fillStyle = this.color;
         ctx.fill();
-      }
-      explode() {
-        const count = 45 + Math.floor(Math.random() * 25);
-        for (let i = 0; i < count; i++) {
-          const angle = Math.random() * Math.PI * 2;
-          const speed = Math.random() * 4.5 + 1;
-          particles.push(new Particle(this.x, this.y, angle, speed, this.color));
-        }
       }
     }
 
@@ -268,8 +403,12 @@
       }
     }
 
+    document.body.addEventListener("click", (e) => {
+      if (e.target.closest(".card")) return;
+      explodeAt(e.clientX, e.clientY);
+    });
+
     function animate() {
-      // Làm mờ dần nền canvas thay vì phủ đen đặc để vẫn nhìn rõ ảnh nền
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       const spawnRate = isNewYear ? 0.1 : 0.04;
@@ -296,6 +435,21 @@
 
     rockets.push(new Rocket(), new Rocket());
     animate();
+
+    // ===== 4. MỞ QUẺ MAY MẮN =====
+    const fortunes = [
+      "✨ Tiền vào như nước, công việc thuận buồm xuôi gió cả năm!",
+      "🌟 Sức khỏe dồi dào, đi đâu cũng gặp quý nhân phù trợ.",
+      "💖 Tình duyên rực rỡ, năm mới sớm có tin vui bất ngờ.",
+      "🚀 Dự định nào ấp ủ cũng sớm thành hiện thực, bứt phá mạnh mẽ!",
+      "🍀 Một năm bình an, cười nhiều hơn và chẳng phải lo nghĩ điều gì."
+    ];
+    document.getElementById("lixiBtn").addEventListener("click", () => {
+      const msg = fortunes[Math.floor(Math.random() * fortunes.length)];
+      document.getElementById("lixiResult").textContent = msg;
+      explodeAt(window.innerWidth * 0.3, window.innerHeight * 0.3);
+      explodeAt(window.innerWidth * 0.7, window.innerHeight * 0.3);
+    });
   </script>
 </body>
 </html>
