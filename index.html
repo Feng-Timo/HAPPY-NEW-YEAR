@@ -14,11 +14,24 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      background: radial-gradient(circle at bottom, #1e0a1a 0%, #05050a 70%, #000000 100%);
+      background-color: #05050a;
+      background-image: radial-gradient(circle at bottom, #1e0a1a 0%, #05050a 70%, #000000 100%);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
       font-family: Arial, sans-serif;
       color: #ffd700;
       text-align: center;
       overflow: hidden;
+      position: relative;
+    }
+    /* Lớp phủ tối nhẹ để chữ và pháo hoa nổi bật trên ảnh nền */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 0;
+      pointer-events: none;
     }
     canvas {
       position: fixed;
@@ -26,19 +39,19 @@
       left: 0;
       width: 100%;
       height: 100%;
-      z-index: 0;
+      z-index: 1;
       pointer-events: none;
     }
     .card {
       position: relative;
-      z-index: 1;
+      z-index: 2;
       padding: 36px 40px;
       margin: 0 16px;
       max-width: 560px;
       width: 100%;
       border: 2px solid rgba(255, 215, 0, 0.7);
       border-radius: 18px;
-      background: rgba(20, 10, 15, 0.55);
+      background: rgba(20, 10, 15, 0.6);
       backdrop-filter: blur(6px);
       box-shadow: 0 0 30px rgba(255, 215, 0, 0.25);
       animation: glow 2s ease-in-out infinite alternate;
@@ -61,8 +74,8 @@
       flex-wrap: wrap;
     }
     .time-box {
-      background: rgba(255, 215, 0, 0.1);
-      border: 1px solid rgba(255, 215, 0, 0.4);
+      background: rgba(255, 215, 0, 0.12);
+      border: 1px solid rgba(255, 215, 0, 0.45);
       border-radius: 12px;
       padding: 12px 14px;
       min-width: 78px;
@@ -98,6 +111,7 @@
   </style>
 </head>
 <body>
+  <div class="overlay"></div>
   <canvas id="fireworks"></canvas>
 
   <div class="card">
@@ -116,15 +130,33 @@
   </div>
 
   <script>
-    // ===== 1. CÁ NHÂN HÓA TÊN NGƯỜI NHẬN TỪ ĐƯỜNG LINK =====
+    // ===== 1. CÁ NHÂN HÓA TÊN & ẢNH NỀN RIÊNG CHO TỪNG BẠN =====
     const params = new URLSearchParams(window.location.search);
     const recipientName = params.get("ten")?.trim();
     const headlineEl = document.getElementById("headline");
 
+    // Danh sách ánh xạ tên (không phân biệt hoa/thường, không dấu/có dấu) -> tên file ảnh
+    const friendImages = {
+      "le": "le.jpg",
+      "lê": "le.jpg",
+      "minh": "minh.jpg",
+      "thu": "thu.jpg",
+      "ngoc": "ngoc.jpg",
+      "ngọc": "ngoc.jpg",
+      "dong": "dong.jpg",
+      "đông": "dong.jpg"
+    };
+
     if (recipientName) {
-      // Đổi tiêu đề web và chữ hiển thị trên thẻ
+      // Đổi lời chào & tiêu đề tab
       headlineEl.textContent = `Chúc mừng năm mới ${recipientName}!`;
       document.title = `Chúc mừng năm mới ${recipientName}!`;
+
+      // Kiểm tra và đổi ảnh nền nếu tên khớp danh sách
+      const key = recipientName.toLowerCase();
+      if (friendImages[key]) {
+        document.body.style.backgroundImage = `url('${friendImages[key]}')`;
+      }
     }
 
     // ===== 2. ĐỒNG HỒ ĐẾM NGƯỢC ĐẾN GIAO THỪA 2027 (GMT+7) =====
@@ -137,11 +169,9 @@
 
       if (distance <= 0) {
         isNewYear = true;
-        if (recipientName) {
-          headlineEl.textContent = `Chúc mừng năm mới ${recipientName}!`;
-        } else {
-          headlineEl.textContent = "HAPPY NEW YEAR 2027!";
-        }
+        headlineEl.textContent = recipientName
+          ? `Chúc mừng năm mới ${recipientName}!`
+          : "HAPPY NEW YEAR 2027!";
         document.getElementById("subtext").textContent = "Chúc một năm mới bình an, rực rỡ và thật nhiều thành công!";
         document.getElementById("countdown-section").style.display = "none";
         return;
@@ -239,8 +269,8 @@
     }
 
     function animate() {
-      ctx.fillStyle = "rgba(0, 0, 0, 0.18)";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      // Làm mờ dần nền canvas thay vì phủ đen đặc để vẫn nhìn rõ ảnh nền
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       const spawnRate = isNewYear ? 0.1 : 0.04;
       if (Math.random() < spawnRate) {
