@@ -16,10 +16,6 @@
       align-items: center;
       background-color: #05050a;
       background-image: radial-gradient(circle at bottom, #1e0a1a 0%, #05050a 70%, #000000 100%);
-      background-size: cover;
-      background-position: center;
-      background-repeat: no-repeat;
-      transition: background-image 1.2s ease-in-out;
       font-family: Arial, sans-serif;
       color: #ffd700;
       text-align: center;
@@ -28,6 +24,46 @@
       cursor: pointer;
       padding: 16px 0;
     }
+
+    /* ===== HIỆU ỨNG CAPCUT BLUR BACKGROUND ===== */
+    .blur-bg {
+      position: fixed;
+      inset: -30px;
+      background-size: cover;
+      background-position: center;
+      filter: blur(20px) brightness(0.55);
+      transform: scale(1.08);
+      z-index: 0;
+      transition: background-image 1s ease-in-out, opacity 0.6s ease;
+      pointer-events: none;
+    }
+    .sharp-photo-wrap {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 0;
+      pointer-events: none;
+      padding: 20px;
+    }
+    .sharp-photo {
+      max-width: 92vw;
+      max-height: 88vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 16px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.75);
+      opacity: 0;
+      transition: opacity 0.8s ease-in-out, transform 0.8s ease-in-out;
+      transform: scale(0.96);
+    }
+    .sharp-photo.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
     .overlay {
       position: fixed;
       inset: 0;
@@ -61,7 +97,7 @@
     h1 {
       font-size: 2.3rem;
       margin: 0 0 10px;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85), 0 0 16px rgba(255, 215, 0, 0.6);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9), 0 0 16px rgba(255, 215, 0, 0.65);
       line-height: 1.3;
     }
     .wish {
@@ -69,7 +105,7 @@
       color: #fff3cd;
       margin: 0 0 22px;
       line-height: 1.5;
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
     }
     .name-form {
       display: flex;
@@ -83,7 +119,7 @@
       padding: 12px 16px;
       font-size: 1rem;
       color: #fff;
-      background: rgba(0, 0, 0, 0.38);
+      background: rgba(0, 0, 0, 0.42);
       border: 1.5px solid rgba(255, 215, 0, 0.75);
       border-radius: 999px;
       outline: none;
@@ -91,7 +127,7 @@
       backdrop-filter: blur(4px);
     }
     .name-input::placeholder {
-      color: rgba(255, 243, 205, 0.8);
+      color: rgba(255, 243, 205, 0.85);
     }
     .name-input:focus {
       border-color: #ffd700;
@@ -112,7 +148,7 @@
       border: 1px solid #ffd700;
       border-radius: 999px;
       cursor: pointer;
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
       transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
     .btn:hover {
@@ -126,11 +162,12 @@
       flex-wrap: wrap;
     }
     .time-box {
-      background: rgba(0, 0, 0, 0.25);
+      background: rgba(0, 0, 0, 0.35);
       border: none;
       border-radius: 12px;
       padding: 10px 14px;
       min-width: 72px;
+      backdrop-filter: blur(2px);
     }
     .time-box span {
       display: block;
@@ -152,7 +189,7 @@
       color: #fff3cd;
       margin-bottom: 12px;
       letter-spacing: 0.5px;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
     }
     .lixi-result {
       margin-top: 16px;
@@ -189,10 +226,10 @@
       display: inline-block;
       margin-top: 16px;
       font-size: 0.85rem;
-      color: rgba(255, 243, 205, 0.9);
+      color: rgba(255, 243, 205, 0.95);
       text-decoration: underline;
       cursor: pointer;
-      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95);
     }
     .hidden {
       display: none !important;
@@ -226,6 +263,13 @@
 <body>
   <audio id="bgMusic" src="nhac-tet.mp3" loop preload="auto"></audio>
   <button id="musicToggle" class="music-btn" title="Bật/Tắt nhạc">🔇</button>
+
+  <!-- 2 lớp nền CapCut Blur Background -->
+  <div id="blurBg" class="blur-bg hidden"></div>
+  <div id="sharpWrap" class="sharp-photo-wrap hidden">
+    <img id="sharpPhoto" class="sharp-photo" src="" alt="Kỷ niệm" />
+  </div>
+
   <div class="overlay"></div>
   <canvas id="fireworks"></canvas>
 
@@ -279,7 +323,7 @@
   </div>
 
   <script>
-    // ===== 1. DANH SÁCH ẢNH NỀN (HỖ TRỢ 1 HOẶC NHIỀU ẢNH CHẠY SLIDESHOW) =====
+    // ===== 1. DANH SÁCH ẢNH NỀN (HỖ TRỢ 1 HOẶC NHIỀU ẢNH CHẠY CAPCUT BLUR) =====
     const ngocPhotos = ["ngoc1.JPG", "ngoc2.JPG", "ngoc3.JPG", "ngoc4.JPG", "ngoc5.JPG"]; // Thêm ngoc4.JPG... nếu có
 
     const friendImages = {
@@ -302,8 +346,24 @@
     const qrSection = document.getElementById("qrSection");
     const lixiResult = document.getElementById("lixiResult");
 
+    const blurBg = document.getElementById("blurBg");
+    const sharpWrap = document.getElementById("sharpWrap");
+    const sharpPhoto = document.getElementById("sharpPhoto");
+
     let currentRecipient = "";
     let slideshowTimer = null;
+
+    function showCapCutPhoto(src) {
+      // Mờ nhẹ ảnh cũ rồi đổi sang ảnh mới
+      sharpPhoto.classList.remove("show");
+      setTimeout(() => {
+        blurBg.style.backgroundImage = `url('${src}')`;
+        sharpPhoto.src = src;
+        sharpPhoto.onload = () => {
+          sharpPhoto.classList.add("show");
+        };
+      }, 250);
+    }
 
     function openGreeting(rawName) {
       const cleanName = rawName.trim().normalize("NFC");
@@ -317,7 +377,6 @@
       headlineEl.textContent = `Chúc mừng năm mới ${cleanName}!`;
       document.title = `Chúc mừng năm mới ${cleanName}!`;
 
-      // Dừng slideshow cũ nếu có
       if (slideshowTimer) {
         clearInterval(slideshowTimer);
         slideshowTimer = null;
@@ -327,18 +386,22 @@
       const photos = friendImages[key];
 
       if (photos && photos.length > 0) {
-        let currentIndex = 0;
-        document.body.style.backgroundImage = `url('${photos[currentIndex]}')`;
+        blurBg.classList.remove("hidden");
+        sharpWrap.classList.remove("hidden");
 
-        // Nếu có nhiều hơn 1 ảnh thì tự động chuyển ảnh mỗi 4 giây
+        let currentIndex = 0;
+        showCapCutPhoto(photos[currentIndex]);
+
+        // Nếu có nhiều hơn 1 ảnh thì tự động chuyển mỗi 4 giây
         if (photos.length > 1) {
           slideshowTimer = setInterval(() => {
             currentIndex = (currentIndex + 1) % photos.length;
-            document.body.style.backgroundImage = `url('${photos[currentIndex]}')`;
+            showCapCutPhoto(photos[currentIndex]);
           }, 4000);
         }
       } else {
-        document.body.style.backgroundImage = "radial-gradient(circle at bottom, #1e0a1a 0%, #05050a 70%, #000000 100%)";
+        blurBg.classList.add("hidden");
+        sharpWrap.classList.add("hidden");
       }
 
       loginCard.classList.add("hidden");
@@ -358,13 +421,15 @@
         clearInterval(slideshowTimer);
         slideshowTimer = null;
       }
+      blurBg.classList.add("hidden");
+      sharpWrap.classList.add("hidden");
+      sharpPhoto.classList.remove("show");
       greetingCard.classList.add("hidden");
       loginCard.classList.remove("hidden");
       lixiResult.textContent = "";
       qrSection.classList.add("hidden");
       nameInput.value = "";
       nameInput.focus();
-      document.body.style.backgroundImage = "radial-gradient(circle at bottom, #1e0a1a 0%, #05050a 70%, #000000 100%)";
     });
 
     const params = new URLSearchParams(window.location.search);
@@ -541,9 +606,7 @@
       bgMusic.play().then(() => {
         isPlaying = true;
         musicToggle.textContent = "🔊";
-      }).catch(() => {
-        // Trình duyệt chặn tự động phát nếu chưa tương tác
-      });
+      }).catch(() => {});
     }
 
     musicToggle.addEventListener("click", (e) => {
@@ -557,7 +620,6 @@
       }
     });
 
-    // Tự động phát nhạc ngay khi người dùng bấm nút "Mở thiệp năm mới"
     nameForm.addEventListener("submit", () => {
       if (!isPlaying) playMusic();
     });
