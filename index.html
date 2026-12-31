@@ -202,9 +202,29 @@
       .time-box span { font-size: 1.5rem; }
       .qr-box img { width: 155px; height: 155px; }
     }
+.music-btn {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 10;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1.5px solid #ffd700;
+      background: rgba(0, 0, 0, 0.45);
+      color: #ffd700;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      backdrop-filter: blur(4px);
+    }
   </style>
 </head>
 <body>
+  <audio id="bgMusic" src="nhac-tet.mp3" loop preload="auto"></audio>
+<button id="musicToggle" class="music-btn" title="Bật/Tắt nhạc">🔇</button>
   <div class="overlay"></div>
   <canvas id="fireworks"></canvas>
 
@@ -486,6 +506,36 @@
       explodeAt(window.innerWidth * 0.3, window.innerHeight * 0.3);
       explodeAt(window.innerWidth * 0.7, window.innerHeight * 0.3);
     });
+    // ===== 5. PHÁT NHẠC NỀN (BẬT/TẮT + TỰ PHÁT KHI MỞ THIỆP) =====
+    const bgMusic = document.getElementById("bgMusic");
+    const musicToggle = document.getElementById("musicToggle");
+    let isPlaying = false;
+
+    function playMusic() {
+      bgMusic.play().then(() => {
+        isPlaying = true;
+        musicToggle.textContent = "🔊";
+      }).catch(() => {
+        // Trình duyệt chặn tự động phát nếu chưa tương tác
+      });
+    }
+
+    musicToggle.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (isPlaying) {
+        bgMusic.pause();
+        isPlaying = false;
+        musicToggle.textContent = "🔇";
+      } else {
+        playMusic();
+      }
+    });
+
+    // Tự động phát nhạc ngay khi người dùng bấm nút "Mở thiệp năm mới"
+    nameForm.addEventListener("submit", () => {
+      if (!isPlaying) playMusic();
+    });
   </script>
 </body>
 </html>
+
