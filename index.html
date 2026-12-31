@@ -94,13 +94,13 @@
       cursor: default;
     }
 
-    /* ===== KHI GIAO THỪA ĐẾN: TÁCH CHỮ LÊN TRÊN, NÚT MỞ QUẺ XUỐNG DƯỚI ===== */
+    /* ===== BỐ CỤC: CHỮ & ĐẾM NGƯỢC SÁT TRÊN, NÚT MỞ QUẺ SÁT DƯỚI ===== */
     .card.newyear-layout {
       position: fixed;
       inset: 0;
       max-width: none;
       margin: 0;
-      padding: 28px 16px 24px;
+      padding: 12px 16px 20px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -114,10 +114,18 @@
       width: 100%;
     }
     .card.newyear-layout .top-block {
-      margin-top: 8px;
+      margin-top: 0;
     }
     .card.newyear-layout .bottom-block {
-      margin-bottom: 8px;
+      margin-bottom: 4px;
+    }
+    .card.newyear-layout h1 {
+      font-size: 2rem;
+      margin: 0 0 6px;
+    }
+    .card.newyear-layout .wish {
+      font-size: 1rem;
+      margin: 0 0 12px;
     }
 
     h1 {
@@ -213,12 +221,12 @@
     .label {
       font-size: 0.92rem;
       color: #fff3cd;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       letter-spacing: 0.5px;
       text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
     }
     .lixi-result {
-      margin-top: 14px;
+      margin-top: 12px;
       font-size: 1rem;
       color: #ffe8a3;
       min-height: 22px;
@@ -227,7 +235,7 @@
     }
     /* Khung hiển thị mã QR lì xì */
     .qr-box {
-      margin: 14px auto 0;
+      margin: 12px auto 0;
       padding: 12px;
       background: rgba(255, 255, 255, 0.95);
       border: 2px solid #ffd700;
@@ -253,10 +261,12 @@
     }
     @media (max-width: 480px) {
       h1 { font-size: 1.75rem; }
-      .time-box { min-width: 64px; padding: 8px 10px; }
-      .time-box span { font-size: 1.5rem; }
+      .card.newyear-layout h1 { font-size: 1.55rem; }
+      .card.newyear-layout .wish { font-size: 0.92rem; }
+      .time-box { min-width: 60px; padding: 8px 8px; }
+      .time-box span { font-size: 1.45rem; }
       .qr-box img { width: 150px; height: 150px; }
-      .card.newyear-layout { padding: 20px 12px 18px; }
+      .card.newyear-layout { padding: 10px 12px 16px; }
     }
     .music-btn {
       position: fixed;
@@ -309,7 +319,7 @@
   </div>
 
   <!-- MÀN HÌNH 2: THIỆP CHÚC MỪNG -->
-  <div class="card hidden" id="greeting-card">
+  <div class="card newyear-layout hidden" id="greeting-card">
     <!-- Khối trên: Tiêu đề + Lời chúc + Đồng hồ đếm ngược -->
     <div class="top-block">
       <h1 id="headline">Chúc Mừng Năm Mới 2027!</h1>
@@ -328,7 +338,7 @@
 
     <!-- Khối dưới: Nút mở quẻ may mắn + QR lì xì -->
     <div class="bottom-block">
-      <div style="margin-top: 18px;">
+      <div style="margin-top: 12px;">
         <button class="btn" id="lixiBtn">🧧 Mở quẻ may mắn 2027</button>
       </div>
 
@@ -424,7 +434,6 @@
       loginCard.classList.add("hidden");
       greetingCard.classList.remove("hidden");
 
-      // Cập nhật lại trạng thái giao thừa ngay khi mở thiệp
       updateCountdown();
 
       explodeAt(window.innerWidth * 0.25, window.innerHeight * 0.28);
@@ -457,7 +466,6 @@
           : "HAPPY NEW YEAR 2027!";
         document.getElementById("subtext").textContent = "Chúc một năm mới bình an, rực rỡ và thật nhiều thành công!";
         document.getElementById("countdown-section").style.display = "none";
-        // Đẩy lời chúc lên trên, nút mở quẻ xuống dưới để không che ảnh
         greetingCard.classList.add("newyear-layout");
         return;
       }
