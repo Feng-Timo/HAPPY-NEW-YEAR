@@ -233,6 +233,14 @@
       font-style: italic;
       text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
     }
+    .personal-wish {
+      margin-top: 8px;
+      font-size: 0.96rem;
+      color: #fff3cd;
+      font-weight: bold;
+      line-height: 1.45;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
+    }
     /* Khung hiển thị mã QR lì xì */
     .qr-box {
       margin: 12px auto 0;
@@ -336,13 +344,14 @@
       </div>
     </div>
 
-    <!-- Khối dưới: Nút mở quẻ may mắn + QR lì xì -->
+    <!-- Khối dưới: Nút mở quẻ may mắn + Lời chúc riêng + QR lì xì -->
     <div class="bottom-block">
       <div style="margin-top: 12px;">
         <button class="btn" id="lixiBtn">🧧 Mở quẻ may mắn 2027</button>
       </div>
 
       <div class="lixi-result" id="lixiResult"></div>
+      <div class="personal-wish" id="personalWish"></div>
 
       <div id="qrSection" class="qr-box hidden">
         <img src="qr-lixi.jpg" alt="QR nhận lì xì Viettel Money" />
@@ -352,18 +361,22 @@
   </div>
 
   <script>
-    // ===== 1. DANH SÁCH ẢNH NỀN (HỖ TRỢ 1 HOẶC NHIỀU ẢNH CHẠY CAPCUT BLUR) =====
+    // ===== 1. DANH SÁCH ẢNH NỀN (CẢ 5 NGƯỜI ĐỀU HỖ TRỢ NHIỀU ẢNH CHẠY CAPCUT BLUR) =====
+    const lePhotos   = ["le1.jpg", "le2.jpg", "le3.jpg", "le4.jpg", "le5.jpg"];
+    const minhPhotos = ["minh1.JPG", "minh2.JPG", "minh3.JPG", "minh4.JPG", "minh5.JPG"];
+    const thuPhotos  = ["minh1.JPG", "minh2.JPG", "minh3.JPG", "minh4.JPG", "minh5.JPG"];
     const ngocPhotos = ["ngoc1.JPG", "ngoc2.JPG", "ngoc3.JPG", "ngoc4.JPG", "ngoc5.JPG"];
+    const dongPhotos = ["dong1.JPG", "dong2.JPG", "dong3.JPG"];
 
     const friendImages = {
-      "le": ["le.jpg"],
-      "lê": ["le.jpg"],
-      "minh": ["minh.JPG"],
-      "thu": ["thu.JPG"],
+      "le": lePhotos,
+      "lê": lePhotos,
+      "minh": minhPhotos,
+      "thu": thuPhotos,
       "ngoc": ngocPhotos,
       "ngọc": ngocPhotos,
-      "dong": ["dong.JPG"],
-      "đông": ["dong.JPG"]
+      "dong": dongPhotos,
+      "đông": dongPhotos
     };
 
     const loginCard = document.getElementById("login-card");
@@ -374,6 +387,7 @@
     const errorMsg = document.getElementById("errorMsg");
     const qrSection = document.getElementById("qrSection");
     const lixiResult = document.getElementById("lixiResult");
+    const personalWishEl = document.getElementById("personalWish");
 
     const blurBg = document.getElementById("blurBg");
     const sharpWrap = document.getElementById("sharpWrap");
@@ -595,23 +609,65 @@
     rockets.push(new Rocket(), new Rocket());
     animate();
 
-    // ===== 4. MỞ QUẺ MAY MẮN + HIỆN QR LÌ XÌ (CHỈ HIỆN SAU GIAO THỪA) =====
+    // ===== 4. MỞ QUẺ MAY MẮN + LỜI CHÚC RIÊNG + HIỆN QR LÌ XÌ (CHỈ HIỆN SAU GIAO THỪA) =====
     const fortunes = [
+      // Nhóm Tài lộc & Công việc
       "✨ Tiền vào như nước, công việc thuận buồm xuôi gió cả năm!",
+      "💸 Năm 2027 ví luôn dày, tiêu mãi chẳng hết, đầu tư đâu thắng đó!",
+      "📈 Sự nghiệp thăng hoa, dự án nào làm cũng chốt gọn, lương thưởng tăng vèo vèo.",
+      "🏆 Một năm bứt phá ngoạn mục, mọi nỗ lực của bạn đều được đền đáp xứng đáng.",
+      "🤝 Gặp đúng người, làm đúng việc, cơ hội tốt tự tìm đến gõ cửa.",
+
+      // Nhóm Sức khỏe & Bình an
       "🌟 Sức khỏe dồi dào, đi đâu cũng gặp quý nhân phù trợ.",
+      "🍀 Một năm bình an, cười nhiều hơn và chẳng phải lo nghĩ điều gì.",
+      "🧘 Tâm an vạn sự an, ăn ngon ngủ kỹ, sáng nào dậy cũng tràn đầy năng lượng.",
+      "🌈 Mọi muộn phiền của năm cũ đều ở lại, năm mới chỉ toàn những ngày nắng đẹp.",
+      "✈️ Năm 2027 đi được thật nhiều nơi mình thích, chụp thật nhiều ảnh đẹp!",
+
+      // Nhóm Tình duyên & Các mối quan hệ
       "💖 Tình duyên rực rỡ, năm mới sớm có tin vui bất ngờ.",
+      "🥰 Đào hoa nở rộ, ai đang chờ người thương sẽ sớm gặp đúng chân ái.",
+      "💞 Tình bạn bền lâu, năm mới thêm nhiều buổi tụ tập cười ra nước mắt.",
+      "💌 Sắp có người nhắn tin khiến bạn cười tủm tỉm cả ngày đấy!",
+      "🏡 Gia đình êm ấm, thuận hòa, lúc nào cũng rộn ràng tiếng cười.",
+
+      // Nhóm Hài hước & Bất ngờ
       "🚀 Dự định nào ấp ủ cũng sớm thành hiện thực, bứt phá mạnh mẽ!",
-      "🍀 Một năm bình an, cười nhiều hơn và chẳng phải lo nghĩ điều gì."
+      "🧧 Quẻ Đại Cát: Hôm nay chắc chắn là ngày may mắn của bạn, mở lì xì đi thôi!",
+      "😎 Năm mới bớt deadline, tăng giờ ngủ, đẹp trai/xinh gái hơn năm ngoái!",
+      "🎯 Đánh đâu trúng đó, bốc thăm trúng thưởng, quay số ra ngay giải đặc biệt.",
+      "🔥 Bật chế độ 'hào quang rực rỡ' cả năm 2027 — không ai cản nổi bạn đâu!"
     ];
+
+    // Lời chúc riêng của Quang cho từng người (bạn tự sửa lại nội dung cho đúng ý nhé)
+    const personalWishes = {
+      "le": "Chúc Lê năm 2027 luôn xinh đẹp, vui vẻ, công việc thuận lợi và sớm đạt được mọi dự định nhé!",
+      "lê": "Chúc Lê năm 2027 luôn xinh đẹp, vui vẻ, công việc thuận lợi và sớm đạt được mọi dự định nhé!",
+      "minh": "Chúc Minh năm mới thật nhiều sức khỏe, sự nghiệp bứt phá và luôn giữ vững phong độ nhé!",
+      "thu": "Chúc Thu năm 2027 bình an, rạng rỡ, đi thật nhiều nơi và lúc nào cũng tràn đầy năng lượng!",
+      "ngoc": "Chúc Ngọc năm mới thật nhiều niềm vui, mọi điều tốt đẹp nhất sẽ đến và luôn cười thật tươi nhé!",
+      "ngọc": "Chúc Ngọc năm mới thật nhiều niềm vui, mọi điều tốt đẹp nhất sẽ đến và luôn cười thật tươi nhé!",
+      "dong": "Chúc Đông năm 2027 vạn sự như ý, tiền vào như nước và mọi kế hoạch đều thành công rực rỡ!",
+      "đông": "Chúc Đông năm 2027 vạn sự như ý, tiền vào như nước và mọi kế hoạch đều thành công rực rỡ!"
+    };
+    const defaultPersonalWish = "Chúc bạn một năm mới 2027 thật bình an, mạnh khỏe và tràn ngập niềm vui!";
+
     document.getElementById("lixiBtn").addEventListener("click", () => {
       if (!isNewYear) {
         lixiResult.textContent = "Sắp giao thừa rồi chờ chút nhé :))";
+        personalWishEl.textContent = "";
         qrSection.classList.add("hidden");
         return;
       }
 
       const msg = fortunes[Math.floor(Math.random() * fortunes.length)];
       lixiResult.textContent = msg;
+
+      const key = currentRecipient.toLowerCase();
+      const wishText = personalWishes[key] || defaultPersonalWish;
+      personalWishEl.textContent = `Lời chúc của Quang : ${wishText}`;
+
       qrSection.classList.remove("hidden");
       explodeAt(window.innerWidth * 0.3, window.innerHeight * 0.3);
       explodeAt(window.innerWidth * 0.7, window.innerHeight * 0.3);
