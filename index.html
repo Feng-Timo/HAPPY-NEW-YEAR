@@ -19,6 +19,7 @@
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
+      transition: background-image 1.2s ease-in-out;
       font-family: Arial, sans-serif;
       color: #ffd700;
       text-align: center;
@@ -171,7 +172,7 @@
       display: inline-block;
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
     }
-  .qr-box img {
+    .qr-box img {
       width: 180px;
       height: 180px;
       display: block;
@@ -202,7 +203,7 @@
       .time-box span { font-size: 1.5rem; }
       .qr-box img { width: 155px; height: 155px; }
     }
-.music-btn {
+    .music-btn {
       position: fixed;
       top: 16px;
       right: 16px;
@@ -224,7 +225,7 @@
 </head>
 <body>
   <audio id="bgMusic" src="nhac-tet.mp3" loop preload="auto"></audio>
-<button id="musicToggle" class="music-btn" title="Bật/Tắt nhạc">🔇</button>
+  <button id="musicToggle" class="music-btn" title="Bật/Tắt nhạc">🔇</button>
   <div class="overlay"></div>
   <canvas id="fireworks"></canvas>
 
@@ -278,16 +279,18 @@
   </div>
 
   <script>
-    // ===== 1. DANH SÁCH ẢNH NỀN THEO TÊN =====
+    // ===== 1. DANH SÁCH ẢNH NỀN (HỖ TRỢ 1 HOẶC NHIỀU ẢNH CHẠY SLIDESHOW) =====
+    const ngocPhotos = ["ngoc1.JPG", "ngoc2.JPG", "ngoc3.JPG"]; // Thêm ngoc4.JPG... nếu có
+
     const friendImages = {
-      "le": "le.jpg",
-      "lê": "le.jpg",
-      "minh": "minh.JPG",
-      "thu": "thu.JPG",
-      "ngoc": "ngoc.JPG",
-      "ngọc": "ngoc.JPG",
-      "dong": "dong.JPG",
-      "đông": "dong.JPG"
+      "le": ["le.jpg"],
+      "lê": ["le.jpg"],
+      "minh": ["minh.JPG"],
+      "thu": ["thu.JPG"],
+      "ngoc": ngocPhotos,
+      "ngọc": ngocPhotos,
+      "dong": ["dong.JPG"],
+      "đông": ["dong.JPG"]
     };
 
     const loginCard = document.getElementById("login-card");
@@ -300,6 +303,7 @@
     const lixiResult = document.getElementById("lixiResult");
 
     let currentRecipient = "";
+    let slideshowTimer = null;
 
     function openGreeting(rawName) {
       const cleanName = rawName.trim().normalize("NFC");
@@ -313,9 +317,26 @@
       headlineEl.textContent = `Chúc mừng năm mới ${cleanName}!`;
       document.title = `Chúc mừng năm mới ${cleanName}!`;
 
+      // Dừng slideshow cũ nếu có
+      if (slideshowTimer) {
+        clearInterval(slideshowTimer);
+        slideshowTimer = null;
+      }
+
       const key = cleanName.toLowerCase();
-      if (friendImages[key]) {
-        document.body.style.backgroundImage = `url('${friendImages[key]}')`;
+      const photos = friendImages[key];
+
+      if (photos && photos.length > 0) {
+        let currentIndex = 0;
+        document.body.style.backgroundImage = `url('${photos[currentIndex]}')`;
+
+        // Nếu có nhiều hơn 1 ảnh thì tự động chuyển ảnh mỗi 4 giây
+        if (photos.length > 1) {
+          slideshowTimer = setInterval(() => {
+            currentIndex = (currentIndex + 1) % photos.length;
+            document.body.style.backgroundImage = `url('${photos[currentIndex]}')`;
+          }, 4000);
+        }
       } else {
         document.body.style.backgroundImage = "radial-gradient(circle at bottom, #1e0a1a 0%, #05050a 70%, #000000 100%)";
       }
@@ -333,6 +354,10 @@
     });
 
     document.getElementById("changeNameBtn").addEventListener("click", () => {
+      if (slideshowTimer) {
+        clearInterval(slideshowTimer);
+        slideshowTimer = null;
+      }
       greetingCard.classList.add("hidden");
       loginCard.classList.remove("hidden");
       lixiResult.textContent = "";
@@ -506,6 +531,7 @@
       explodeAt(window.innerWidth * 0.3, window.innerHeight * 0.3);
       explodeAt(window.innerWidth * 0.7, window.innerHeight * 0.3);
     });
+
     // ===== 5. PHÁT NHẠC NỀN (BẬT/TẮT + TỰ PHÁT KHI MỞ THIỆP) =====
     const bgMusic = document.getElementById("bgMusic");
     const musicToggle = document.getElementById("musicToggle");
@@ -538,4 +564,3 @@
   </script>
 </body>
 </html>
-
